@@ -34,7 +34,10 @@ limited_col_names = [
 ]
 
 
-def read_ntuple(filepath):
+def read_ntuple(
+    filepath,
+    nrows=None,
+):
     root, ext = os.path.splitext(filepath)
     ntuple_path = root + '.phsp'
     header_path = root + '.header'
@@ -44,10 +47,20 @@ def read_ntuple(filepath):
     if file_format == 'ascii':
         # preserve column names => cannot be viewed as a np.recarray
         # http://docs.scipy.org/doc/numpy-1.10.1/user/basics.io.genfromtxt.html#validating-names
-        return np.genfromtxt(ntuple_path, names=col_names, deletechars=set(), replace_space='')
+        return np.genfromtxt(
+            ntuple_path,
+            names=col_names,
+            deletechars=set(),
+            replace_space='',
+            max_rows=nrows,
+        )
 
     elif file_format == 'binary':
-        return np.fromfile(ntuple_path, dtype=np.dtype(col_names))
+        return np.fromfile(
+            ntuple_path,
+            dtype=np.dtype(col_names),
+            count=nrows if nrows is not None else -1,
+        )
 
     else:
         raise IOError('Unrecognized file format: "%s"' % filepath)
